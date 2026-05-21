@@ -17,6 +17,30 @@ export interface ZoomRegion {
         effectMode?: "2d" | "3d";
 }
 
+export type Motion3dPreset =
+        | "center-float"
+        | "left-parallax"
+        | "right-parallax"
+        | "top-tilt"
+        | "bottom-depth"
+        | "dynamic-follow"
+        | "orbit"
+        | "depth-pulse"
+        | "auto-drift";
+
+export interface MotionRegion {
+        id: string;
+        startMs: number;
+        endMs: number;
+        preset: Motion3dPreset;
+        intensity?: number;
+        rotateX?: number;
+        rotateY?: number;
+        floatAmount?: number;
+        parallaxAmount?: number;
+        speed?: number;
+}
+
 export interface CursorTelemetryPoint {
         timeMs: number;
         cx: number;

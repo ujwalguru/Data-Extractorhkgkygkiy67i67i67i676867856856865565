@@ -172,6 +172,7 @@ import {
         RECORDLY_ISSUES_URL,
 } from "./TutorialHelp";
 import TimelineEditor, { type TimelineEditorHandle } from "./timeline/TimelineEditor";
+import Motion3DPanel from "./Motion3DPanel";
 import { normalizeCursorTelemetry } from "./timeline/zoomSuggestionUtils";
 import type { SourceAudioTrackSettings } from "@/components/video-editor/audio/audioTypes";
 import {
@@ -233,6 +234,8 @@ import {
         type ChapterMarker,
         type BrandingSettings,
         DEFAULT_BRANDING_SETTINGS,
+        type MotionRegion,
+        type Motion3dPreset,
 } from "./types";
 import VideoPlayback, { VideoPlaybackRef } from "./VideoPlayback";
 import { ShortcutsHelpModal } from "./KeyboardShortcutsHelp";
@@ -252,6 +255,8 @@ type EditorHistorySnapshot = {
         selectedClipId: string | null;
         selectedAnnotationId: string | null;
         selectedAudioId: string | null;
+        motionRegions: MotionRegion[];
+        selectedMotionId: string | null;
 };
 
 type PendingExportSave = {
@@ -716,6 +721,8 @@ export default function VideoEditor({ onBack, initialProjectData }: { onBack?: (
         const [selectedAnnotationId, setSelectedAnnotationId] = useState<string | null>(null);
         const [audioRegions, setAudioRegions] = useState<AudioRegion[]>([]);
         const [selectedAudioId, setSelectedAudioId] = useState<string | null>(null);
+        const [motionRegions, setMotionRegions] = useState<MotionRegion[]>([]);
+        const [selectedMotionId, setSelectedMotionId] = useState<string | null>(null);
         const [sourceAudioTrackSettingsByClip, setSourceAudioTrackSettingsByClip] = useState<
                 Record<string, SourceAudioTrackSettings>
         >({});
@@ -819,6 +826,7 @@ export default function VideoEditor({ onBack, initialProjectData }: { onBack?: (
         const nextZoomIdRef = useRef(1);
         const nextClipIdRef = useRef(1);
         const nextAudioIdRef = useRef(1);
+        const nextMotionIdRef = useRef(1);
 
         const { shortcuts, isMac } = useShortcuts();
         const nextAnnotationIdRef = useRef(1);
@@ -1849,6 +1857,7 @@ export default function VideoEditor({ onBack, initialProjectData }: { onBack?: (
                                 branding: BrandingSettings;
                                 noiseReductionEnabled: boolean;
                                 noiseReductionStrength: number;
+                                motionRegions?: MotionRegion[];
                         }>,
                 ) => {
                         return stripPersistedDevMotionBlurSettings(editor);
@@ -1956,6 +1965,7 @@ export default function VideoEditor({ onBack, initialProjectData }: { onBack?: (
                                 branding,
                                 noiseReductionEnabled,
                                 noiseReductionStrength,
+                                motionRegions,
                         }),
                 [
                         buildPersistedEditorState,
@@ -2022,6 +2032,7 @@ export default function VideoEditor({ onBack, initialProjectData }: { onBack?: (
                         branding,
                         noiseReductionEnabled,
                         noiseReductionStrength,
+                        motionRegions,
                 ],
         );
 
@@ -2037,6 +2048,8 @@ export default function VideoEditor({ onBack, initialProjectData }: { onBack?: (
                         selectedClipId,
                         selectedAnnotationId,
                         selectedAudioId,
+                        motionRegions,
+                        selectedMotionId,
                 };
         }, [
                 zoomRegions,
@@ -2049,6 +2062,8 @@ export default function VideoEditor({ onBack, initialProjectData }: { onBack?: (
                 selectedClipId,
                 selectedAnnotationId,
                 selectedAudioId,
+                motionRegions,
+                selectedMotionId,
         ]);
 
         const applyHistorySnapshot = useCallback(
@@ -2065,6 +2080,8 @@ export default function VideoEditor({ onBack, initialProjectData }: { onBack?: (
                         setSelectedClipId(cloned.selectedClipId);
                         setSelectedAnnotationId(cloned.selectedAnnotationId);
                         setSelectedAudioId(cloned.selectedAudioId);
+                        setMotionRegions(cloned.motionRegions ?? []);
+                        setSelectedMotionId(cloned.selectedMotionId ?? null);
 
                         nextZoomIdRef.current = deriveNextId(
                                 "zoom",
@@ -2209,6 +2226,7 @@ export default function VideoEditor({ onBack, initialProjectData }: { onBack?: (
                         setSpeedRegions(normalizedEditor.speedRegions);
                         setAnnotationRegions(normalizedEditor.annotationRegions);
                         setAudioRegions(normalizedEditor.audioRegions);
+                        setMotionRegions(normalizedEditor.motionRegions ?? []);
                         setSourceAudioTrackSettingsByClip(normalizedEditor.sourceAudioTrackSettingsByClip ?? {});
                         setDefaultSourceAudioTrackSettings(
                                 normalizedEditor.defaultSourceAudioTrackSettings ?? {},
@@ -2236,10 +2254,15 @@ export default function VideoEditor({ onBack, initialProjectData }: { onBack?: (
                         setSelectedClipId(null);
                         setSelectedAnnotationId(null);
                         setSelectedAudioId(null);
+                        setSelectedMotionId(null);
 
                         nextZoomIdRef.current = deriveNextId(
                                 "zoom",
                                 normalizedEditor.zoomRegions.map((region) => region.id),
+                        );
+                        nextMotionIdRef.current = deriveNextId(
+                                "motion",
+                                (normalizedEditor.motionRegions ?? []).map((r) => r.id),
                         );
                         nextClipIdRef.current = deriveNextId(
                                 "clip",
@@ -4017,6 +4040,60 @@ export default function VideoEditor({ onBack, initialProjectData }: { onBack?: (
                         },
                         [selectedAudioId],
                 );
+
+        const handleMotionAdded = useCallback((span: Span) => {
+                const id = `motion-${nextMotionIdRef.current++}`;
+                const newRegion: MotionRegion = {
+                        id,
+                        startMs: Math.round(span.start),
+                        endMs: Math.round(span.end),
+                        preset: "center-float",
+                        intensity: 0.5,
+                };
+                setMotionRegions((prev) => [...prev, newRegion]);
+                setSelectedMotionId(id);
+                setSelectedZoomId(null);
+                setSelectedAnnotationId(null);
+                setSelectedAudioId(null);
+        }, []);
+
+        const handleMotionSpanChange = useCallback((id: string, span: Span) => {
+                setMotionRegions((prev) =>
+                        prev.map((region) =>
+                                region.id === id
+                                        ? { ...region, startMs: Math.round(span.start), endMs: Math.round(span.end) }
+                                        : region,
+                        ),
+                );
+        }, []);
+
+        const handleMotionDelete = useCallback((id: string) => {
+                setMotionRegions((prev) => prev.filter((r) => r.id !== id));
+                if (selectedMotionId === id) {
+                        setSelectedMotionId(null);
+                }
+        }, [selectedMotionId]);
+
+        const handleSelectMotion = useCallback((id: string | null) => {
+                setSelectedMotionId(id);
+                if (id) {
+                        setSelectedZoomId(null);
+                        setSelectedAnnotationId(null);
+                        setSelectedAudioId(null);
+                }
+        }, []);
+
+        const handleMotionPresetChange = useCallback((id: string, preset: Motion3dPreset) => {
+                setMotionRegions((prev) =>
+                        prev.map((r) => (r.id === id ? { ...r, preset } : r)),
+                );
+        }, []);
+
+        const handleMotionIntensityChange = useCallback((id: string, intensity: number) => {
+                setMotionRegions((prev) =>
+                        prev.map((r) => (r.id === id ? { ...r, intensity } : r)),
+                );
+        }, []);
 
         const handleAnnotationAdded = useCallback((span: Span, trackIndex = 0) => {
                 const id = `annotation-${nextAnnotationIdRef.current++}`;
@@ -6103,6 +6180,13 @@ export default function VideoEditor({ onBack, initialProjectData }: { onBack?: (
                                                                 strength={noiseReductionStrength}
                                                                 onStrengthChange={setNoiseReductionStrength}
                                                         />
+                                                ) : selectedMotionId && motionRegions.find((r) => r.id === selectedMotionId) ? (
+                                                        <Motion3DPanel
+                                                                region={motionRegions.find((r) => r.id === selectedMotionId)!}
+                                                                onPresetChange={handleMotionPresetChange}
+                                                                onIntensityChange={handleMotionIntensityChange}
+                                                                onDelete={handleMotionDelete}
+                                                        />
                                                 ) : (
                                                         <SettingsPanel
                                                                 panelMode="editor"
@@ -6790,6 +6874,12 @@ export default function VideoEditor({ onBack, initialProjectData }: { onBack?: (
                                                 onAudioDelete={handleAudioDelete}
                                                 selectedAudioId={selectedAudioId}
                                                 onSelectAudio={handleSelectAudio}
+                                                motionRegions={motionRegions}
+                                                onMotionAdded={handleMotionAdded}
+                                                onMotionSpanChange={handleMotionSpanChange}
+                                                onMotionDelete={handleMotionDelete}
+                                                selectedMotionId={selectedMotionId}
+                                                onSelectMotion={handleSelectMotion}
                                                 annotationRegions={annotationRegions}
                                                 onAnnotationAdded={handleAnnotationAdded}
                                                 onAnnotationSpanChange={handleAnnotationSpanChange}

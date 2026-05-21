@@ -1,4 +1,5 @@
 export const ZOOM_ROW_ID = "row-zoom";
+export const MOTION_ROW_ID = "row-motion";
 export const CLIP_ROW_ID = "row-clip";
 export const ANNOTATION_ROW_ID = "row-annotation";
 export const AUDIO_ROW_ID = "row-audio";

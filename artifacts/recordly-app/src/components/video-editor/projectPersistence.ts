@@ -72,6 +72,7 @@ import {
         type ZoomMotionBlurTuning,
         type ZoomRegion,
         type ZoomTransitionEasing,
+        type MotionRegion,
 } from "./types";
 import { normalizeWebcamCropRegion } from "./webcamOverlay";
 
@@ -146,6 +147,7 @@ export interface ProjectEditorState {
         branding: BrandingSettings;
         noiseReductionEnabled: boolean;
         noiseReductionStrength: number;
+        motionRegions?: MotionRegion[];
 }
 
 export interface EditorProjectData {
