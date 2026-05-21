@@ -1,6 +1,6 @@
-# [Project name]
+# Recordly
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A browser-based screen recording and video editing app — free, open-source, runs entirely in the browser. Features auto-zoom, cursor effects, styled backgrounds, webcam overlays, and a full timeline editor. No account, no cloud, no compromise.
 
 ## Run & Operate
 
@@ -14,6 +14,7 @@ _Replace the heading above with the project's name, and this line with one sente
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
+- Frontend: React + Vite, Tailwind CSS v3, Pixi.js v8, GSAP, PixiJS Filters
 - API: Express 5
 - DB: PostgreSQL + Drizzle ORM
 - Validation: Zod (`zod/v4`), `drizzle-zod`
@@ -22,23 +23,37 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/recordly-app/` — React + Vite frontend (screen recorder + video editor)
+- `artifacts/api-server/` — Express API server
+- `lib/db/src/schema/index.ts` — DB schema (projects table)
+- `lib/api-spec/openapi.yaml` — OpenAPI spec (source of truth for API contracts)
+- `lib/api-client-react/src/generated/` — Generated React Query hooks
+- `lib/api-zod/src/generated/` — Generated Zod validators
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Tailwind v3 (not v4) — the Recordly UI was built with Tailwind v3 config (.cjs format). Requires postcss.config.js.
+- Pixi.js for canvas rendering in the video editor viewport and annotation overlays.
+- PixiJS filters (`@pixi/filter-drop-shadow`, `@pixi/filter-motion-blur`) for real-time effects.
+- Electron-free web build — `electronMock.ts` stubs out the `window.electronAPI` for browser compatibility.
+- Projects saved server-side via REST API (name, videoFileName, thumbnailDataUrl, projectData JSON blob).
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **BrowserHome**: Landing page with upload, try demo, and project browser
+- **VideoEditor**: Full timeline-based video editor with playback, annotations, captions, zoom, cursor effects, webcam overlay, export (MP4, GIF)
+- **Project management**: Save/load projects server-side
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+_Populate as needed._
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- `vite-env.d.ts` must NOT reference `../electron/electron-env` — this is a web-only build
+- Tailwind v3 requires `postcss.config.js` — do not switch to `@tailwindcss/vite` plugin
+- `@pixi/filter-*` packages have peer dep warnings about `@pixi/core@^7` but work fine with pixi.js v8 via `pixi-filters`
+- Run `pnpm --filter @workspace/api-spec run codegen` after any OpenAPI spec change
 
 ## Pointers
 

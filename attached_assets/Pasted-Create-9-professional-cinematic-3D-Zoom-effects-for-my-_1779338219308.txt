@@ -1,0 +1,193 @@
+Create 9 professional cinematic 3D Zoom effects for my video editor inspired by FocuSee, Arc Browser motion, Apple keynote animations, and modern SaaS motion design.
+
+IMPORTANT:
+These are NOT normal transitions.
+These are subtle motion camera behaviors applied AFTER normal zoom crop.
+
+Each effect must:
+- preserve focus target
+- preserve crop accuracy
+- use subtle cinematic movement
+- stay smooth at 60fps
+- use GPU transforms only
+- support export rendering
+
+==================================================
+EFFECT 1 — CENTER FLOAT
+==================================================
+- Slight scale up
+- Gentle floating movement
+- Tiny rotateX and rotateY
+- Smooth breathing animation
+- Focus remains centered
+
+Values:
+rotateX: 1deg
+rotateY: 1deg
+scale: 1.03
+translateY: 4px
+
+==================================================
+EFFECT 2 — LEFT PARALLAX
+==================================================
+- Zoom target stays left aligned
+- Background shifts slightly slower
+- Creates depth illusion
+- Soft cinematic drift
+
+Values:
+rotateY: -3deg
+translateX: -12px
+scale: 1.04
+
+==================================================
+EFFECT 3 — RIGHT PARALLAX
+==================================================
+- Same as left but opposite direction
+- Smooth premium motion
+
+Values:
+rotateY: 3deg
+translateX: 12px
+scale: 1.04
+
+==================================================
+EFFECT 4 — TOP CINEMATIC TILT
+==================================================
+- Slight upward perspective
+- Focus area stays stable
+- Like Apple keynote zoom
+
+Values:
+rotateX: 2deg
+translateY: -10px
+scale: 1.03
+
+==================================================
+EFFECT 5 — BOTTOM DEPTH PUSH
+==================================================
+- Slight push upward from bottom
+- Creates depth and immersion
+
+Values:
+rotateX: -2deg
+translateY: 8px
+scale: 1.03
+
+==================================================
+EFFECT 6 — DYNAMIC FOLLOW
+==================================================
+- Motion reacts slightly to cursor position
+- Smooth damped movement
+- Premium interactive feel
+
+Use:
+requestAnimationFrame
+lerp smoothing
+mouse interpolation
+
+Limits:
+rotateX max: 2deg
+rotateY max: 3deg
+
+==================================================
+EFFECT 7 — ORBIT MICRO MOVE
+==================================================
+- Tiny circular movement around focus target
+- Very subtle cinematic orbit
+
+Animation:
+sin/cos floating loop
+
+Radius:
+6px max
+
+==================================================
+EFFECT 8 — DEPTH PULSE
+==================================================
+- Slow cinematic depth breathing
+- Tiny scale pulse
+- Feels alive and premium
+
+Animation:
+scale 1.02 → 1.04 → 1.02
+
+Duration:
+4s infinite ease-in-out
+
+==================================================
+EFFECT 9 — AUTO FOCUS DRIFT
+==================================================
+- Camera softly drifts toward selected zone
+- Motion slows near focus point
+- Creates intelligent AI camera feel
+
+Behavior:
+- smooth interpolation
+- inertia easing
+- cinematic stop motion
+
+==================================================
+TECH IMPLEMENTATION
+==================================================
+
+Architecture:
+
+<MotionEffectWrapper>
+   <NormalZoomCrop />
+</MotionEffectWrapper>
+
+DO NOT:
+- replace zoom engine
+- distort crop
+- aggressively tilt frame
+- break focus alignment
+
+==================================================
+UI REQUIREMENTS
+==================================================
+
+Create a 3x3 effect preset selector:
+[ Top Left ] [ Top ] [ Top Right ]
+[ Left ]     [ Center ] [ Right ]
+[ Bottom Left ] [ Bottom ] [ Bottom Right ]
+
+Add:
+- intensity slider
+- motion speed slider
+- rotation depth slider
+- floating amount slider
+
+==================================================
+ANIMATION REQUIREMENTS
+==================================================
+
+Use:
+- Framer Motion
+- requestAnimationFrame
+- cubic-bezier(0.22,1,0.36,1)
+- will-change: transform
+- translate3d()
+
+==================================================
+IMPORTANT
+==================================================
+
+The motion must feel:
+- subtle
+- cinematic
+- premium
+- smooth
+- stable
+
+NOT:
+- distorted
+- shaky
+- exaggerated
+- fake 3D
+
+The result should feel like:
+- FocuSee
+- Apple keynote
+- premium macOS motion
+- modern SaaS editor

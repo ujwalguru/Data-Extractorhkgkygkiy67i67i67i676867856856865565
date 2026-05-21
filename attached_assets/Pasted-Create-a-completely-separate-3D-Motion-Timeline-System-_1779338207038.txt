@@ -1,0 +1,178 @@
+Create a completely separate “3D Motion Timeline System”.
+
+IMPORTANT:
+3D Motion clips must NOT mix with normal zoom clips.
+
+RIGHT NOW:
+- normal zoom
+- 3D motion
+are merged together and confusing.
+
+I want PROFESSIONAL timeline separation like real editing software.
+
+==================================================
+NEW TIMELINE TRACK
+==================================================
+
+Create a dedicated timeline layer called:
+
+“3D Motion”
+
+This should:
+- appear BELOW normal zoom track
+- have separate rendering logic
+- separate data structure
+- separate styling
+- separate controls
+
+Structure example:
+
+Track 1 → Main Video
+Track 2 → Normal Zoom
+Track 3 → 3D Motion
+
+==================================================
+GREEN BADGE STYLE
+==================================================
+
+3D Motion clips should use:
+- bright neon green
+- glow border
+- premium cinematic style
+
+DO NOT use purple like normal zoom.
+
+Design:
+- rounded pill badge
+- subtle glass effect
+- green outer glow
+- 3D icon inside
+
+Badge Text Examples:
+- “3D Motion”
+- “Parallax”
+- “Depth”
+- “Orbit”
+- “Cinematic”
+
+==================================================
+VISUAL DIFFERENCE
+==================================================
+
+NORMAL ZOOM:
+- purple clip
+- simple zoom icon
+
+3D MOTION:
+- green clip
+- cube/depth icon
+- glowing border
+- animated shine effect
+
+==================================================
+TIMELINE BEHAVIOR
+==================================================
+
+Each 3D clip should support:
+- drag
+- resize
+- split
+- delete
+- duplicate
+- effect presets
+- intensity editing
+
+WITHOUT affecting normal zoom clips.
+
+==================================================
+3D MOTION KEYFRAME SYSTEM
+==================================================
+
+Each green clip stores:
+- effect type
+- rotation
+- intensity
+- parallax amount
+- floating speed
+- transform origin
+
+Separate schema from normal zoom.
+
+Example:
+
+{
+  id: "motion_01",
+  type: "3d-motion",
+  preset: "left-parallax",
+  intensity: 0.7,
+  rotateX: 1.2,
+  rotateY: -2.4,
+  floatAmount: 4,
+  startTime: 4.2,
+  endTime: 7.8
+}
+
+==================================================
+ADD PRESET LABELS
+==================================================
+
+Show mini labels inside green clips:
+- Orbit
+- Float
+- Drift
+- Depth
+- Follow
+- Tilt
+- Pulse
+
+==================================================
+ANIMATION
+==================================================
+
+When selecting a green clip:
+- animate border glow
+- pulse softly
+- show active handles
+- display effect preview
+
+==================================================
+HOVER EFFECT
+==================================================
+
+On hover:
+- green neon edge
+- subtle shine sweep
+- timeline elevation
+
+==================================================
+IMPORTANT ARCHITECTURE
+==================================================
+
+DO NOT merge:
+- zoom crop logic
+- 3D motion effect logic
+
+Keep them modular.
+
+Correct pipeline:
+
+Normal Zoom Track
+→ calculates crop
+
+3D Motion Track
+→ applies cinematic transforms AFTER crop
+
+==================================================
+FINAL RESULT
+==================================================
+
+The timeline should feel like:
+- Adobe After Effects
+- FocuSee
+- Screen Studio
+- modern cinematic editor
+
+Premium.
+Clean.
+Professional.
+Easy to understand visually.
